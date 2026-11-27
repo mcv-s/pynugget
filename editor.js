@@ -1215,19 +1215,6 @@ fullscreenBtn.addEventListener("click", async () => {
 
 
 async function enterFullscreen() {
-
-    const stageW = stage.offsetWidth;
-    const stageH = stage.offsetHeight;
-
-    const vw = document.documentElement.clientWidth;
-    const vh = document.documentElement.clientHeight;
-
-  const padding = 0.2; // space from edges
-    fullscreenScale = Math.min(
-      (vw - padding) / stageW,
-      (vh - padding) / stageH
-    );
-
   originalParent = stage.parentNode;
   originalNextSibling = stage.nextSibling;
 
@@ -1235,17 +1222,33 @@ async function enterFullscreen() {
 
   fsWrapper.style.position = "fixed";
   fsWrapper.style.inset = "0";
+  fsWrapper.style.width = "100vw";
+  fsWrapper.style.height = "100vh";
   fsWrapper.style.background = "black";
   fsWrapper.style.display = "flex";
   fsWrapper.style.alignItems = "center";
   fsWrapper.style.justifyContent = "center";
+  fsWrapper.style.overflow = "hidden";
   fsWrapper.style.zIndex = "9999";
 
   document.body.appendChild(fsWrapper);
   fsWrapper.appendChild(stage);
 
+  const stageW = stage.offsetWidth;
+  const stageH = stage.offsetHeight;
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  fullscreenScale = Math.max(
+    vw / stageW,
+    vh / stageH
+  );
+
   stage.style.transformOrigin = "center";
   stage.style.transform = `scale(${fullscreenScale})`;
+  stage.style.flexShrink = "0";
+  stage.style.borderRadius = "0px";
 
   await fsWrapper.requestFullscreen();
 }
@@ -1269,6 +1272,7 @@ document.addEventListener("fullscreenchange", () => {
       originalParent.appendChild(stage);
     }
 
+    stage.style.borderRadius = "0.5rem";
     fsWrapper.remove();
     fsWrapper = null;
   }
